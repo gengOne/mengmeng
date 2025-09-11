@@ -1,0 +1,39 @@
+{
+  "name": "project-query-mcp",
+  "version": "1.0.0",
+  "description": "MCP服务器用于查询项目信息和管理历史记录",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "clean": "rimraf dist",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "bin": {
+    "project-query-mcp": "dist/index.js"
+  },
+  "keywords": [
+    "mcp",
+    "server",
+    "project",
+    "query",
+    "api"
+  ],
+  "author": "sunmengmeng",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "axios": "^1.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "rimraf": "^5.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
