@@ -107,6 +107,13 @@ project-query-mcp --list-tools
 
 ## MCP 配置
 
+### CLI 模式 vs MCP 服务器模式
+
+项目支持两种运行模式：
+
+- **CLI 模式**：用于测试、调试和独立使用，支持 `--test`、`--list-tools` 等命令
+- **MCP 服务器模式**：用于与 Kiro IDE 等 MCP 客户端集成，提供持续的服务
+
 ### 在 Kiro IDE 中配置
 
 要在 Kiro IDE 中使用此 MCP 服务器，推荐使用 Node.js 环境运行。需要在 MCP 配置文件中添加服务器配置。
@@ -121,14 +128,12 @@ project-query-mcp --list-tools
     "project-query-mcp": {
       "command": "node",
       "args": ["dist/index.js"],
-      "cwd": "/path/to/your/project",
+      "cwd": "/path/to/your/project-query-mcp",
       "env": {
         "NODE_ENV": "production"
       },
       "disabled": false,
       "autoApprove": [
-        "query_project_info",
-        "query_history",
         "test_connection"
       ]
     }
@@ -170,30 +175,46 @@ project-query-mcp --list-tools
 
 1. **安装依赖**：`npm install`
 2. **构建项目**：`npm run build`
-3. **测试运行**：`npm start` 验证服务器可以正常启动
+3. **测试配置**：`node dist/index.js --test` 验证配置文件正确
+4. **测试运行**：`node dist/index.js` 验证服务器可以正常启动
 
 ### 验证配置
 
 配置完成后，可以通过以下方式验证：
 
-1. **重启 Kiro IDE** 或使用命令面板中的 "MCP: Reconnect Servers"
-2. **测试连接**：在 Kiro 中调用 `test_connection` 工具
-3. **查看 MCP 面板**：确认服务器状态为 "Connected"
+1. **命令行测试**：
+   ```bash
+   # 在项目目录下测试
+   node dist/index.js --test
+   ```
+
+2. **重启 Kiro IDE** 或使用命令面板中的 "MCP: Reconnect Servers"
+
+3. **测试连接**：在 Kiro 中调用 `test_connection` 工具
+
+4. **查看 MCP 面板**：确认服务器状态为 "Connected"
+
+5. **查看工具列表**：确认三个工具都可用：
+   - `query_project_info`
+   - `query_history` 
+   - `test_connection`
 
 ### 其他运行方式
 
-#### 使用 uvx 运行
+#### 使用 npx 运行（全局安装后）
 
-如果你有 Python 和 uv 环境，也可以使用 uvx 来运行：
+如果已经全局安装了包，也可以使用 npx 来运行：
 
 ```json
 {
   "mcpServers": {
     "project-query-mcp": {
-      "command": "uvx",
-      "args": ["--from", ".", "project-query-mcp"],
-      "cwd": "/path/to/your/project",
-      "disabled": false
+      "command": "npx",
+      "args": ["project-query-mcp"],
+      "disabled": false,
+      "autoApprove": [
+        "test_connection"
+      ]
     }
   }
 }
@@ -233,13 +254,13 @@ project-query-mcp --list-tools
 
 ### 命令行选项
 
-| 选项 | 说明 |
-|------|------|
-| `-h, --help` | 显示帮助信息 |
-| `-v, --version` | 显示版本信息 |
-| `--test` | 测试配置文件和连接状态 |
-| `--list-tools` | 列出所有可用的 MCP 工具 |
-| `--mcp` | 启动 MCP 服务器（默认模式） |
+| 选项            | 说明                        |
+| --------------- | --------------------------- |
+| `-h, --help`    | 显示帮助信息                |
+| `-v, --version` | 显示版本信息                |
+| `--test`        | 测试配置文件和连接状态      |
+| `--list-tools`  | 列出所有可用的 MCP 工具     |
+| `--mcp`         | 启动 MCP 服务器（默认模式） |
 
 ### 使用示例
 
