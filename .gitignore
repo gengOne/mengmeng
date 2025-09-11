@@ -107,3 +107,4 @@ Thumbs.db
 # Build outputs
 dist/
 build/
+query_history/
