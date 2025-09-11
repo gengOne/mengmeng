@@ -12,6 +12,10 @@ import axios, { AxiosResponse } from "axios";
 import * as fs from "fs/promises";
 import * as path from "path";
 import * as crypto from "crypto";
+import { createRequire } from "module";
+
+const require = createRequire(import.meta.url);
+const packageJson = require("../package.json");
 
 // 接口定义
 interface Config {
@@ -53,8 +57,8 @@ class MCPProjectService {
     constructor() {
         this.server = new Server(
             {
-                name: "project-query-server",
-                version: "1.0.0",
+                name: packageJson.name,
+                version: packageJson.version,
             },
             {
                 capabilities: {
@@ -354,8 +358,8 @@ class MCPProjectService {
                 success: true,
                 timestamp: new Date().toISOString(),
                 server: {
-                    name: "project-query-server",
-                    version: "1.0.0",
+                    name: packageJson.name,
+                    version: packageJson.version,
                     status: "running",
                 },
                 config: {

@@ -61,6 +61,115 @@ npm start
 npm run dev
 ```
 
+## MCP 配置
+
+### 在 Kiro IDE 中配置
+
+要在 Kiro IDE 中使用此 MCP 服务器，推荐使用 Node.js 环境运行。需要在 MCP 配置文件中添加服务器配置。
+
+#### 推荐配置（Node.js 环境）
+
+在项目根目录创建或编辑 `.kiro/settings/mcp.json` 文件：
+
+```json
+{
+  "mcpServers": {
+    "project-query-mcp": {
+      "command": "node",
+      "args": ["dist/index.js"],
+      "cwd": "/path/to/your/project",
+      "env": {
+        "NODE_ENV": "production"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "query_project_info",
+        "query_history",
+        "test_connection"
+      ]
+    }
+  }
+}
+```
+
+#### 全局安装配置
+
+如果已全局安装包，可以在用户级别配置文件 `~/.kiro/settings/mcp.json` 中添加：
+
+```json
+{
+  "mcpServers": {
+    "project-query-mcp": {
+      "command": "npx",
+      "args": ["project-query-mcp"],
+      "disabled": false,
+      "autoApprove": [
+        "test_connection"
+      ]
+    }
+  }
+}
+```
+
+### 配置参数说明
+
+- **command**: 启动服务器的命令（推荐使用 `node`）
+- **args**: 命令参数数组，指向编译后的 `dist/index.js`
+- **cwd**: 工作目录，必须指向项目根目录
+- **env**: 环境变量（可选）
+- **disabled**: 是否禁用此服务器
+- **autoApprove**: 自动批准的工具列表
+
+### 配置前准备
+
+在配置 MCP 之前，确保完成以下步骤：
+
+1. **安装依赖**：`npm install`
+2. **构建项目**：`npm run build`
+3. **测试运行**：`npm start` 验证服务器可以正常启动
+
+### 验证配置
+
+配置完成后，可以通过以下方式验证：
+
+1. **重启 Kiro IDE** 或使用命令面板中的 "MCP: Reconnect Servers"
+2. **测试连接**：在 Kiro 中调用 `test_connection` 工具
+3. **查看 MCP 面板**：确认服务器状态为 "Connected"
+
+### 其他运行方式
+
+#### 使用 uvx 运行
+
+如果你有 Python 和 uv 环境，也可以使用 uvx 来运行：
+
+```json
+{
+  "mcpServers": {
+    "project-query-mcp": {
+      "command": "uvx",
+      "args": ["--from", ".", "project-query-mcp"],
+      "cwd": "/path/to/your/project",
+      "disabled": false
+    }
+  }
+}
+```
+
+### 故障排除
+
+#### 服务器连接失败
+
+1. **检查路径**：确保 `cwd` 路径正确，且包含编译后的 `dist/index.js` 文件
+2. **检查依赖**：运行 `npm install` 确保所有依赖已安装
+3. **检查构建**：运行 `npm run build` 确保项目已正确编译
+4. **查看日志**：在 Kiro 的 MCP 面板中查看详细错误信息
+
+#### 工具不可用
+
+1. **检查配置文件**：确保 `config.json` 文件存在且格式正确
+2. **检查权限**：确保历史记录目录有写权限
+3. **重新连接**：使用 "MCP: Reconnect Servers" 命令
+
 ## 配置说明
 
 ### endpoints 配置

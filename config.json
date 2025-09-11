@@ -1,50 +1,19 @@
 {
-  "endpoints": {
-    "project_info": {
-      "url": "https://api.example.com/project/info",
-      "method": "POST",
-      "headers": {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer YOUR_TOKEN_HERE"
-      },
-      "defaultParams": {
-        "include_details": true,
-        "format": "json"
-      }
+    "endpoints": {
+        "project_info": {
+            "url": "https://api.example.com//zeroApi/onlineCode/queryProjects",
+            "method": "POST",
+            "headers": {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer YOUR_TOKEN_HERE"
+            },
+            "defaultParams": {
+                "include_details": true,
+                "format": "json"
+            }
+        }
     },
-    "project_stats": {
-      "url": "https://api.example.com/project/statistics",
-      "method": "GET",
-      "headers": {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer YOUR_TOKEN_HERE"
-      },
-      "defaultParams": {
-        "period": "monthly",
-        "metrics": ["users", "requests", "errors"]
-      }
-    },
-    "project_health": {
-      "url": "https://api.example.com/project/health",
-      "method": "GET",
-      "headers": {
-        "Content-Type": "application/json"
-      }
-    },
-    "user_query": {
-      "url": "https://api.example.com/users/search",
-      "method": "POST",
-      "headers": {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer YOUR_TOKEN_HERE"
-      },
-      "defaultParams": {
-        "limit": 10,
-        "include_inactive": false
-      }
+    "storage": {
+        "historyDir": "./query_history"
     }
-  },
-  "storage": {
-    "historyDir": "./query_history"
-  }
 }
