@@ -17,6 +17,73 @@ import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 const packageJson = require("../package.json");
 
+// 工具定义 - 统一管理所有工具配置
+const TOOLS_CONFIG = [
+    {
+        name: "query_project_info",
+        description: "查询项目信息，支持多个预配置的端点",
+        inputSchema: {
+            type: "object",
+            properties: {
+                endpoint: {
+                    type: "string",
+                    description: "要调用的端点名称（在config.json中配置）",
+                    // enum 将在运行时动态设置
+                },
+                params: {
+                    type: "object",
+                    description: "请求参数，将与默认参数合并",
+                },
+                headers: {
+                    type: "object",
+                    description: "额外的请求头，将与默认头部合并",
+                },
+            },
+            required: ["endpoint"],
+        },
+    },
+    {
+        name: "query_history",
+        description: "查询历史查询记录",
+        inputSchema: {
+            type: "object",
+            properties: {
+                limit: {
+                    type: "number",
+                    description: "返回记录的最大数量",
+                    default: 10,
+                },
+                endpoint: {
+                    type: "string",
+                    description: "过滤特定端点的记录",
+                },
+                startTime: {
+                    type: "number",
+                    description: "开始时间戳（毫秒）",
+                },
+                endTime: {
+                    type: "number",
+                    description: "结束时间戳（毫秒）",
+                },
+            },
+        },
+    },
+    {
+        name: "test_connection",
+        description: "测试MCP服务连接状态和配置信息",
+        inputSchema: {
+            type: "object",
+            properties: {
+                includeConfig: {
+                    type: "boolean",
+                    description: "是否包含配置信息详情",
+                    default: false,
+                },
+            },
+        },
+    },
+] as const;
+
 // 接口定义
 interface Config {
     endpoints: {
@@ -99,71 +166,25 @@ class MCPProjectService {
 
     private setupToolHandlers(): void {
         this.server.setRequestHandler(ListToolsRequestSchema, async () => {
-            const tools = [
-                {
-                    name: "query_project_info",
-                    description: "查询项目信息，支持多个预配置的端点",
-                    inputSchema: {
-                        type: "object",
-                        properties: {
-                            endpoint: {
-                                type: "string",
-                                description: "要调用的端点名称（在config.json中配置）",
-                                enum: Object.keys(this.config?.endpoints || {}),
-                            },
-                            params: {
-                                type: "object",
-                                description: "请求参数，将与默认参数合并",
-                            },
-                            headers: {
-                                type: "object",
-                                description: "额外的请求头，将与默认头部合并",
+            // 使用统一的工具配置，并动态设置 endpoint 的 enum
+            const tools = TOOLS_CONFIG.map(tool => {
+                if (tool.name === "query_project_info") {
+                    return {
+                        ...tool,
+                        inputSchema: {
+                            ...tool.inputSchema,
+                            properties: {
+                                ...tool.inputSchema.properties,
+                                endpoint: {
+                                    ...tool.inputSchema.properties.endpoint,
+                                    enum: Object.keys(this.config?.endpoints || {}),
+                                },
                             },
                         },
-                        required: ["endpoint"],
-                    },
-                },
-                {
-                    name: "query_history",
-                    description: "查询历史查询记录",
-                    inputSchema: {
-                        type: "object",
-                        properties: {
-                            limit: {
-                                type: "number",
-                                description: "返回记录的最大数量",
-                                default: 10,
-                            },
-                            endpoint: {
-                                type: "string",
-                                description: "过滤特定端点的记录",
-                            },
-                            startTime: {
-                                type: "number",
-                                description: "开始时间戳（毫秒）",
-                            },
-                            endTime: {
-                                type: "number",
-                                description: "结束时间戳（毫秒）",
-                            },
-                        },
-                    },
-                },
-                {
-                    name: "test_connection",
-                    description: "测试MCP服务连接状态和配置信息",
-                    inputSchema: {
-                        type: "object",
-                        properties: {
-                            includeConfig: {
-                                type: "boolean",
-                                description: "是否包含配置信息详情",
-                                default: false,
-                            },
-                        },
-                    },
-                },
-            ];
+                    };
+                }
+                return tool;
+            });
 
             return { tools };
         });
@@ -337,7 +358,7 @@ class MCPProjectService {
         }
     }
 
-    private async handleTestConnection(args: any): Promise<any> {
+    async handleTestConnection(args: any): Promise<any> {
         const { includeConfig = false } = args;
 
         try {
@@ -370,11 +391,7 @@ class MCPProjectService {
                         status: historyDirStatus,
                     },
                 },
-                tools: [
-                    "query_project_info",
-                    "query_history",
-                    "test_connection"
-                ],
+                tools: TOOLS_CONFIG.map(tool => tool.name),
             };
 
             // 如果请求包含配置详情
@@ -505,14 +522,107 @@ class MCPProjectService {
     }
 }
 
+// CLI 帮助信息
+function showHelp() {
+    console.log(`
+${packageJson.name} v${packageJson.version}
+${packageJson.description}
+
+用法:
+  ${packageJson.name} [选项]
+
+选项:
+  -h, --help     显示帮助信息
+  -v, --version  显示版本信息
+  --test         测试配置和连接
+  --list-tools   列出可用工具
+  --mcp          启动 MCP 服务器（默认模式）
+
+示例:
+  ${packageJson.name}              # 启动 MCP 服务器
+  ${packageJson.name} --test       # 测试配置
+  ${packageJson.name} --list-tools # 列出工具
+`);
+}
+
+// CLI 测试功能
+async function runTest() {
+    console.log("正在测试配置和连接...\n");
+
+    try {
+        const service = new MCPProjectService();
+        await service.initialize();
+
+        // 测试连接
+        const testResult = await service.handleTestConnection({ includeConfig: true });
+        const result = JSON.parse(testResult.content[0].text);
+
+        if (result.success) {
+            console.log("✅ 配置测试通过");
+            console.log(`📁 配置文件: 已加载 ${result.config.endpointsCount} 个端点`);
+            console.log(`💾 历史目录: ${result.config.historyDir.path} (${result.config.historyDir.status})`);
+
+            if (result.configDetails) {
+                console.log("\n📋 可用端点:");
+                result.configDetails.endpoints.forEach((endpoint: any) => {
+                    console.log(`  - ${endpoint.name}: ${endpoint.method} ${endpoint.url}`);
+                });
+            }
+        } else {
+            console.error("❌ 配置测试失败:", result.error);
+            process.exit(1);
+        }
+    } catch (error) {
+        console.error("❌ 测试失败:", error instanceof Error ? error.message : String(error));
+        process.exit(1);
+    }
+}
+
+// 列出可用工具
+async function listTools() {
+    console.log("可用工具:\n");
+
+    TOOLS_CONFIG.forEach(tool => {
+        console.log(`🔧 ${tool.name}`);
+        console.log(`   ${tool.description}\n`);
+    });
+}
+
 // 启动服务
 async function main() {
+    const args = process.argv.slice(2);
+
+    // 处理命令行参数
+    if (args.includes('-h') || args.includes('--help')) {
+        showHelp();
+        return;
+    }
+
+    if (args.includes('-v') || args.includes('--version')) {
+        console.log(`${packageJson.name} v${packageJson.version}`);
+        return;
+    }
+
+    if (args.includes('--test')) {
+        await runTest();
+        return;
+    }
+
+    if (args.includes('--list-tools')) {
+        await listTools();
+        return;
+    }
+
+    // 默认启动 MCP 服务器
+    console.error(`启动 ${packageJson.name} v${packageJson.version}`);
+    console.error("MCP 服务器运行在 stdio 模式");
+
     const service = new MCPProjectService();
     await service.initialize();
     await service.run();
 }
 
 main().catch((error) => {
-    console.error("Server failed to start:", error);
+    console.error("服务启动失败:", error);
     process.exit(1);
 });

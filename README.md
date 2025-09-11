@@ -51,6 +51,8 @@ npm run build
 
 ### 4. 启动服务
 
+#### MCP 服务器模式
+
 ```bash
 npm start
 ```
@@ -59,6 +61,48 @@ npm start
 
 ```bash
 npm run dev
+```
+
+#### CLI 命令行模式
+
+项目支持多种 CLI 调用方式：
+
+```bash
+# 显示帮助信息
+npx project-query-mcp --help
+
+# 显示版本信息
+npx project-query-mcp --version
+
+# 测试配置和连接
+npx project-query-mcp --test
+
+# 列出可用工具
+npx project-query-mcp --list-tools
+
+# 启动 MCP 服务器（默认模式）
+npx project-query-mcp
+```
+
+**本地开发时使用：**
+
+```bash
+# 构建后直接运行
+node dist/index.js --help
+node dist/index.js --test
+node dist/index.js --list-tools
+```
+
+**全局安装后使用：**
+
+```bash
+# 全局安装
+npm install -g .
+
+# 直接使用命令
+project-query-mcp --help
+project-query-mcp --test
+project-query-mcp --list-tools
 ```
 
 ## MCP 配置
@@ -184,6 +228,76 @@ npm run dev
 ### storage 配置
 
 - `historyDir`: 历史记录文件保存目录
+
+## CLI 使用说明
+
+### 命令行选项
+
+| 选项 | 说明 |
+|------|------|
+| `-h, --help` | 显示帮助信息 |
+| `-v, --version` | 显示版本信息 |
+| `--test` | 测试配置文件和连接状态 |
+| `--list-tools` | 列出所有可用的 MCP 工具 |
+| `--mcp` | 启动 MCP 服务器（默认模式） |
+
+### 使用示例
+
+#### 测试配置
+
+在配置 MCP 之前，建议先测试配置文件是否正确：
+
+```bash
+# 测试配置和连接
+npx project-query-mcp --test
+```
+
+输出示例：
+```
+正在测试配置和连接...
+
+✅ 配置测试通过
+📁 配置文件: 已加载 2 个端点
+💾 历史目录: ./query_history (accessible)
+
+📋 可用端点:
+  - project_info: POST https://api.example.com/project/info
+  - user_stats: GET https://api.example.com/users/stats
+```
+
+#### 查看可用工具
+
+```bash
+# 列出所有工具
+npx project-query-mcp --list-tools
+```
+
+输出示例：
+```
+可用工具:
+
+🔧 query_project_info
+   查询项目信息，支持多个预配置的端点
+
+🔧 query_history
+   查询历史查询记录
+
+🔧 test_connection
+   测试MCP服务连接状态和配置信息
+```
+
+#### 调试和开发
+
+```bash
+# 本地开发时直接运行
+node dist/index.js --test
+
+# 查看版本信息
+node dist/index.js --version
+
+# 显示帮助
+node dist/index.js --help
+```
 
 ## 可用工具
 
